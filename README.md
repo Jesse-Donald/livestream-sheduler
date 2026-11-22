@@ -10,6 +10,17 @@ docker build -t livestream-scheduler:1.5 -f Dockerfile
 docker run -d livestreamscheduler:1.5
 ```
 
+## Dashboard Login
+The app is password protected and token protected. To configure the authentication you must provide 4 enviornment variables:
+```shell
+export FLASK_SECRET_KEY='your-long-random-hex-string' \
+export ADMIN_USERNAME='admin' \
+export ADMIN_PASSWORD='your-strong-password' \
+export CRON_SECRET_TOKEN='your-cron-secret-token'
+```
+
+Users will be required to authenticate before accessing any of the main methods. The cron token allows for a CURL request to still authenticate. For more inforamtion on this please see the end of this README
+
 ## Planning Center
 Planning Center creds can be generated using the Planning Center Developer Console:
 https://api.planningcenteronline.com/oauth/applications
@@ -74,6 +85,10 @@ podman run \
 -p 5000:5000 \
 --name livestream-scheduler \
 -d \
+-e FLASK_SECRET_KEY='your-long-random-hex-string' \
+-e ADMIN_USERNAME='admin' \
+-e ADMIN_PASSWORD='your-strong-password' \
+-e CRON_SECRET_TOKEN='your-cron-secret-token'
 -e PlanningCenterAppID='your-planning-center-app-id' \
 -e PlanningCenterAppSecret='your-planning-center-app-secret' \
 -e PlanningCenterServiceTypeName='your-service-type-name' \
@@ -93,7 +108,7 @@ This will generate a Livestream scheduled for 10:45 am 🕥 the next Saturday mo
 ![logo-full-color](https://github.com/user-attachments/assets/7ded16b1-4639-408c-860d-e5b8ab4e78bc)
 You can schedule this python script to run once a week using Cron on Linux / MacOS and Task Scheduler on Windows machines see https://crontab.guru for help generating the cron string. You will need to curl the generate stream endpoint, which will look something like:
 ```shell
-curl 'https://your-server-ip/createstream'
+curl -h 'X-Cron-Token: your-cron-secret-token' 'https://your-server-ip/createstream'
 ```
 
 ## To Do:
